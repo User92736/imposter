@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imposter – Das Zeichenspiel</title>
+<link rel="icon" href="https://images.squarespace-cdn.com/content/v1/604682d5714fc325fa22d514/1624906686102-X3Y4GSWLR46OYMEOZRQB/among-us-6008615_1920.png">
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #17172e, #292951, #44316b);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    background: #202039;
+    padding: 30px;
+    border-radius: 22px;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.35);
+}
+
+h1 {
+    text-align: center;
+    font-size: clamp(28px, 7vw, 42px);
+    margin: 0 0 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #bcbcd8;
+    margin-bottom: 30px;
+}
+
+h2 {
+    font-size: 23px;
+    margin-top: 25px;
+}
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    border: 2px solid #454568;
+    background: #30304d;
+    color: white;
+    font-size: 16px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #a78bfa;
+}
+
+.player-input {
+    margin-bottom: 10px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #8b5cf6;
+    color: white;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #a78bfa;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button.secondary {
+    background: #393957;
+    border: 1px solid #62628a;
+}
+
+button.secondary:hover {
+    background: #505075;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.player-box {
+    padding: 16px;
+    background: #30304d;
+    border-radius: 12px;
+    margin: 12px 0;
+}
+
+.counter {
+    text-align: center;
+    color: #bcbcd8;
+    margin-bottom: 20px;
+}
+
+.role-card {
+    background: #30304d;
+    border-radius: 16px;
+    padding: 30px 20px;
+    text-align: center;
+    margin: 20px 0;
+    border: 1px solid #55557c;
+}
+
+.role {
+    font-size: 30px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.word {
+    font-size: 34px;
+    font-weight: bold;
+    color: #c4b5fd;
+    overflow-wrap: anywhere;
+}
+
+.imposter {
+    color: #ff647c;
+}
+
+.good {
+    color: #65e6a1;
+}
+
+.notice {
+    color: #bcbcd8;
+    font-size: 14px;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.overview-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    margin: 9px 0;
+    background: #30304d;
+    border-radius: 10px;
+}
+
+.overview-item span:last-child {
+    font-weight: bold;
+    text-align: right;
+}
+
+.revealed-imposter {
+    color: #ff647c;
+}
+
+.revealed-good {
+    color: #65e6a1;
+}
+
+.footer {
+    text-align: center;
+    color: #777795;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+@media (max-width: 450px) {
+    body {
+        padding: 10px;
+        align-items: flex-start;
+    }
+
+    .container {
+        padding: 20px 15px;
+        margin-top: 10px;
+        border-radius: 16px;
+    }
+
+    button {
+        padding: 14px 10px;
+    }
+
+    .role {
+        font-size: 26px;
+    }
+
+    .word {
+        font-size: 29px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🎭 IMPOSTER</h1>
+    <p class="subtitle">Das geheime Zeichenspiel</p>
+
+    <section id="setup">
+
+        <h2>Spiel einrichten</h2>
+
+        <label for="playerCount">Anzahl Spieler</label>
+        <input type="number" id="playerCount" min="3" max="30" value="4">
+
+        <div id="players"></div>
+
+        <label for="imposterCount">Anzahl Imposter</label>
+        <input type="number" id="imposterCount" min="1" value="1">
+
+        <button onclick="startGame()">🎮 Spiel starten</button>
+
+        <p class="notice">
+            Jeder Spieler bekommt geheim seine Rolle und das Zeichenwort.
+            Gebt das Gerät einfach der Reihe nach weiter!
+        </p>
+
+    </section>
+
+    <section id="reveal" class="hidden">
+
+        <p class="counter" id="progress"></p>
+
+        <div id="handover" class="role-card">
+            <h2>📱 Handyübergabe</h2>
+            <p id="handoverText"></p>
+            <p class="notice">
+                Nur die genannte Person darf jetzt weitermachen!
+            </p>
+            <button id="handoverButton" onclick="confirmHandover()">
+                Weiter
+            </button>
+        </div>
+
+        <h2 id="currentPlayer"></h2>
+
+        <div id="revealContent" class="hidden">
+
+            <div class="role-card">
+                <p class="notice">Deine geheime Rolle:</p>
+                <div id="roleText" class="role"></div>
+                <div id="wordText" class="word"></div>
+            </div>
+
+            <p class="notice">
+                Merke dir deine Rolle und gegebenenfalls das Wort.
+                Zeige es niemandem!
+            </p>
+
+            <button onclick="nextPlayer()">
+                Ich habe mir alles gemerkt ✓
+            </button>
+
+        </div>
+
+        <button id="showButton" class="hidden" onclick="showRole()">
+            Rolle und Wort anzeigen
+        </button>
+
+    </section>
+
+    <section id="overview" class="hidden">
+
+        <h2>🎨 Das Spiel beginnt!</h2>
+
+        <p class="notice">
+            Alle Spieler haben ihre Rollen erhalten.
+            Jetzt wird reihum gezeichnet!
+            Versucht herauszufinden, wer der Imposter ist.
+        </p>
+
+        <h2>Spielerübersicht</h2>
+
+        <div id="overviewList"></div>
+
+        <button onclick="revealAll()">🔓 Rollen aufdecken</button>
+
+        <div id="finalResult" class="hidden">
+
+            <h2>🎭 Die Auflösung</h2>
+
+            <div class="role-card">
+                <p class="notice">Das gesuchte Zeichenwort war:</p>
+                <div class="word" id="finalWord"></div>
+            </div>
+
+            <div id="finalList"></div>
+
+            <button class="secondary" onclick="newGame()">
+                Neues Spiel
+            </button>
+
+        </div>
+
+    </section>
+
+    <div class="footer">
+        IMPOSTER · Das Zeichenspiel
+    </div>
+
+</div>
+
+<script>
+const words = [
+"Apfel", "Birne", "Banane", "Orange", "Erdbeere",
+"Ananas", "Wassermelone", "Kirsche", "Zitrone", "Traube",
+"Karotte", "Brokkoli", "Gurke", "Tomate", "Paprika",
+"Mais", "Kartoffel", "Pilz", "Zwiebel", "Kürbis",
+"Hund", "Katze", "Pferd", "Kuh", "Schaf",
+"Ziege", "Schwein", "Hase", "Fuchs", "Bär",
+"Löwe", "Tiger", "Elefant", "Giraffe", "Zebra",
+"Affe", "Känguru", "Panda", "Pinguin", "Delfin",
+"Hai", "Wal", "Schildkröte", "Frosch", "Schlange",
+"Schmetterling", "Biene", "Marienkäfer", "Eule", "Adler",
+"Sonne", "Mond", "Stern", "Wolke", "Regenbogen",
+"Blitz", "Schneeflocke", "Vulkan", "Berg", "Insel",
+"Palme", "Baum", "Blume", "Kaktus", "Pilzblatt",
+"Gras", "Kiefer", "Rose", "Sonnenblume", "Tulpe",
+"Klee", "Haus", "Schloss", "Hütte", "Zelt",
+"Leuchtturm", "Windmühle", "Wolkenkratzer", "Brücke", "Turm",
+"Iglu", "Auto", "Fahrrad", "Motorrad", "Bus",
+"Zug", "Flugzeug", "Helikopter", "Schiff", "U-Boot",
+"Rakete", "Heißluftballon", "Ball", "Fußball", "Basketball",
+"Tennisball", "Würfel", "Jojo", "Drachen", "Skateboard",
+"Roller", "Schlitten", "Tisch", "Stuhl", "Sofa",
+"Bett", "Schrank", "Regal", "Lampe", "Spiegel",
+"Uhr", "Teppich", "Tasse", "Teller", "Gabel",
+"Messer", "Löffel", "Flasche", "Glas", "Kanne",
+"Topf", "Pfanne", "Buch", "Zeitung", "Brief",
+"Umschlag", "Stift", "Bleistift", "Pinsel", "Schere",
+"Lineal", "Radiergummi", "Schuh", "Stiefel", "Socke",
+"Hut", "Mütze", "Schal", "Handschuh", "Brille",
+"Rucksack", "Regenschirm", "Krone", "Zauberstab", "Schwert",
+"Schild", "Schatztruhe", "Schlüssel", "Schlossring", "Kerze",
+"Laterne", "Fahne", "Gitarre", "Klavier", "Trommel",
+"Geige", "Flöte", "Saxofon", "Mikrofon", "Kopfhörer",
+"Radio", "Lautsprecher", "Kuchen", "Torte", "Donut",
+"Eiscreme", "Pizza", "Hamburger", "Hotdog", "Sandwich",
+"Brezel", "Pfannkuchen", "Waffel", "Milch", "Käse",
+"Brot", "Croissant", "Ei", "Honig", "Marmelade",
+"Popcorn", "Schokolade", "Lutscher", "Zahnbürste", "Zahnpasta",
+"Seife", "Schwamm", "Kamm", "Bürste", "Föhn",
+"Eimer", "Besen", "Staubsauger", "Hammer", "Säge",
+"Schraubenzieher", "Zange", "Nagel", "Schraube", "Leiter",
+"Schaufel", "Harke", "Gießkanne", "Fußballtor", "Schaukel",
+"Rutsche", "Wippe", "Sandburg", "Sanduhr", "Fahnenmast",
+"Briefkasten", "Hydrant", "Verkehrsschild", "Ampel", "Zebrastreifen",
+"Straßenlaterne", "Parkbank", "Bushaltestelle", "Tankstelle", "Koffer",
+"Einkaufswagen", "Geldbörse", "Münze", "Geldschein", "Uhrturm",
+"Kirchturm", "Stadion", "Zirkuszelt", "Museum", "Bibliothek",
+"Schule", "Krankenhaus", "Feuerwehrhaus", "Polizeiauto", "Roboter",
+"Alien", "Geist", "Gespenst", "Drache", "Einhorn",
+"Meerjungfrau", "Pirat", "Clown", "König", "Prinzessin",
+"Ritter", "Astronaut", "Koch", "Feuerwehrmann", "Polizist",
+"Detektiv", "Gärtner", "Maler", "Bäcker", "Zauberer",
+"Schneemann", "Weihnachtsbaum", "Geschenk", "Osterei", "Kürbisgeist",
+"Schneekugel", "Glöckchen", "Sternschnuppe", "Kranz", "Girlande",
+"Anker", "Rettungsring", "Segel", "Paddel", "Surfbrett",
+"Taucherbrille", "Flosse", "Muschel", "Seestern", "Koralle",
+"Schnecke", "Spinne", "Ameise", "Raupe", "Käfer",
+"Libelle", "Heuschrecke", "Fledermaus", "Igel", "Eichhörnchen",
+"Waschbär", "Otter", "Biber", "Dachs", "Wolf",
+"Hirsch", "Elch", "Kamel", "Lama", "Alpaka",
+"Krokodil", "Nilpferd", "Nashorn", "Kobra", "Gecko"
+];
+
+let players = [];
+let currentIndex = 0;
+let secretWord = "";
+let allRevealed = false;
+
+const $ = id => document.getElementById(id);
+
+function createPlayerInputs() {
+    const count = Number($("playerCount").value);
+    const container = $("players");
+    const oldNames = [...container.querySelectorAll("input")].map(input => input.value);
+
+    if (!Number.isInteger(count) || count < 3 || count > 30) {
+        container.innerHTML = "";
+        return;
+    }
+
+    container.innerHTML = "";
+
+    for (let i = 0; i < count; i++) {
+        const box = document.createElement("div");
+        box.className = "player-box";
+
+        const label = document.createElement("label");
+        label.textContent = "Spieler " + (i + 1);
+
+        const input = document.createElement("input");
+        input.className = "player-input";
+        input.type = "text";
+        input.maxLength = 30;
+        input.placeholder = "Name eingeben";
+        input.value = oldNames[i] || "";
+
+        box.appendChild(label);
+        box.appendChild(input);
+        container.appendChild(box);
+    }
+
+    $("imposterCount").max = count - 1;
+
+    if (Number($("imposterCount").value) >= count) {
+        $("imposterCount").value = count - 1;
+    }
+}
+
+$("playerCount").addEventListener("input", createPlayerInputs);
+
+function shuffle(array) {
+    const result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
+}
+
+function startGame() {
+    const names = [...document.querySelectorAll(".player-input")]
+        .map(input => input.value.trim());
+
+    const imposterCount = Number($("imposterCount").value);
+
+    if (names.length < 3 || names.some(name => !name)) {
+        alert("Bitte gib für jeden Spieler einen Namen ein!");
+        return;
+    }
+
+    if (new Set(names.map(name => name.toLocaleLowerCase("de"))).size !== names.length) {
+        alert("Jeder Spieler braucht einen eigenen Namen!");
+        return;
+    }
+
+    if (!Number.isInteger(imposterCount) || imposterCount < 1 || imposterCount >= names.length) {
+        alert("Die Anzahl der Imposter muss mindestens 1 und kleiner als die Spieleranzahl sein!");
+        return;
+    }
+
+    const roles = shuffle([
+        ...Array(imposterCount).fill("Imposter"),
+        ...Array(names.length - imposterCount).fill("Mitspieler")
+    ]);
+
+    secretWord = words[Math.floor(Math.random() * words.length)];
+
+    players = names.map((name, index) => ({
+        name,
+        role: roles[index]
+    }));
+
+    currentIndex = 0;
+    allRevealed = false;
+
+    $("setup").classList.add("hidden");
+    $("overview").classList.add("hidden");
+    $("reveal").classList.remove("hidden");
+    $("finalResult").classList.add("hidden");
+
+    preparePlayer();
+}
+
+function preparePlayer() {
+    const player = players[currentIndex];
+
+    $("progress").textContent =
+        "Spieler " + (currentIndex + 1) + " von " + players.length;
+
+    $("currentPlayer").textContent =
+        player.name + (player.name.toLocaleLowerCase("de").endsWith("s") ? "'" : "'s") +
+        " Rolle und Wort";
+
+    $("revealContent").classList.add("hidden");
+    $("showButton").classList.add("hidden");
+
+    $("showButton").textContent =
+        player.name + (player.name.toLocaleLowerCase("de").endsWith("s") ? "'" : "'s") +
+        " Rolle und Wort anzeigen";
+
+    $("handover").classList.remove("hidden");
+    $("handoverText").textContent =
+        "Gib das Handy an " + player.name + " weiter.";
+
+    $("handoverButton").textContent =
+        "Ich bin " + player.name + " – Weiter";
+}
+
+function confirmHandover() {
+    $("handover").classList.add("hidden");
+    $("showButton").classList.remove("hidden");
+}
+
+function showRole() {
+    const player = players[currentIndex];
+
+    $("showButton").classList.add("hidden");
+    $("revealContent").classList.remove("hidden");
+
+    if (player.role === "Imposter") {
+        $("roleText").textContent = "IMPOSTER";
+        $("roleText").className = "role imposter";
+        $("wordText").textContent = "Du kennst das Wort nicht!";
+        $("wordText").style.color = "#ff647c";
+    } else {
+        $("roleText").textContent = "MITSPIELER";
+        $("roleText").className = "role good";
+        $("wordText").textContent = secretWord;
+        $("wordText").style.color = "#c4b5fd";
+    }
+}
+
+function nextPlayer() {
+    currentIndex++;
+
+    if (currentIndex < players.length) {
+        preparePlayer();
+    } else {
+        showOverview();
+    }
+}
+
+function showOverview() {
+    $("reveal").classList.add("hidden");
+    $("overview").classList.remove("hidden");
+
+    const list = $("overviewList");
+    list.innerHTML = "";
+
+    players.forEach(player => {
+        const item = document.createElement("div");
+        item.className = "overview-item";
+
+        const name = document.createElement("span");
+        name.textContent = player.name;
+
+        const status = document.createElement("span");
+        status.textContent = "Rolle geheim";
+
+        item.appendChild(name);
+        item.appendChild(status);
+        list.appendChild(item);
+    });
+}
+
+function revealAll() {
+    if (allRevealed) return;
+
+    allRevealed = true;
+
+    $("finalWord").textContent = secretWord;
+
+    const list = $("finalList");
+    list.innerHTML = "";
+
+    players.forEach(player => {
+        const item = document.createElement("div");
+        item.className = "overview-item";
+
+        const name = document.createElement("span");
+        name.textContent = player.name;
+
+        const role = document.createElement("span");
+        role.textContent = player.role;
+
+        if (player.role === "Imposter") {
+            role.className = "revealed-imposter";
+        } else {
+            role.className = "revealed-good";
+        }
+
+        item.appendChild(name);
+        item.appendChild(role);
+        list.appendChild(item);
+    });
+
+    $("finalResult").classList.remove("hidden");
+}
+
+function newGame() {
+    $("setup").classList.remove("hidden");
+    $("overview").classList.add("hidden");
+    $("finalResult").classList.add("hidden");
+    $("reveal").classList.add("hidden");
+    $("revealContent").classList.add("hidden");
+    $("showButton").classList.remove("hidden");
+    $("handover").classList.remove("hidden");
+    createPlayerInputs();
+}
+
+createPlayerInputs();
+</script>
+
+</body>
+</html>
